@@ -1,0 +1,53 @@
+{
+  "default": {
+    "cdnList": [
+      {
+        "url": "https://pcdownload-aliyun.aki-game.com/",
+        "P": 8714,
+        "K2": 1,
+        "K1": 1
+      },
+      {
+        "url": "https://pcdownload-qcloud.aki-game.com/",
+        "P": 0,
+        "K2": 1,
+        "K1": 1
+      },
+      {
+        "url": "https://pcdownload-huoshan.aki-game.com/",
+        "P": 1677,
+        "K2": 1,
+        "K1": 1
+      }
+    ],
+    "resource": {
+      "fileCheckListMd5": "8e3cbf408f1c1a71ee7f55a63fd284d8",
+      "path": "launcher/app/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/parent/3.2.0.2/5df429d4aeef43c2a288ffbc5cf27ada/launcher.zip",
+      "size": 463578575,
+      "version": "3.2.0.2",
+      "md5": "e157eba4998867b832065184d63979cc"
+    },
+    "changelog": {
+      "zh-Hans": "1. 启动器 UI 更新\n2. 优化了部分功能体验"
+    }
+  },
+  "experiment": {
+    "updater": {
+      "enableCDNSelect": true
+    },
+    "componentList": [
+      {
+        "Id": "KRWebViewRuntime",
+        "fileCheckListMd5": "852c066819f820fd02bc3634a831d9fa",
+        "path": "launcher/environment/KRWebViewRuntime.zip",
+        "size": 249517572,
+        "version": "133.0.3065.59",
+        "md5": "28114c06a191aa4fd061c767183cea58"
+      }
+    ]
+  },
+  "crashInitSwitch": 1,
+  "resourcesGray": {
+    "graySwitch": 0
+  }
+}

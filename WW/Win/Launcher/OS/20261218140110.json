@@ -1,0 +1,68 @@
+{
+  "default": {
+    "cdnList": [
+      {
+        "url": "https://hw-pcdownload-qcloud.aki-game.net/",
+        "P": 1677,
+        "K2": 1,
+        "K1": 1
+      },
+      {
+        "url": "https://pcdownload-huoshan.aki-game.net/",
+        "P": 0,
+        "K2": 1,
+        "K1": 1
+      },
+      {
+        "url": "https://hw-pcdownload-akamai.aki-game.net/",
+        "P": 2177,
+        "K2": 1,
+        "K1": 1
+      },
+      {
+        "url": "https://hw-pcdownload-aws.aki-game.net/",
+        "P": 7276,
+        "K2": 1,
+        "K1": 1
+      }
+    ],
+    "resource": {
+      "fileCheckListMd5": "3d760eb67497375851b94ca7db39bf25",
+      "path": "launcher/app/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/parent/3.2.0.2/2a4bea496a2f48a1afcbf1db6552fafd/launcher.zip",
+      "size": 463577848,
+      "version": "3.2.0.2",
+      "md5": "64ca78dd7e82a6b927b4fd5960b7c8cf"
+    },
+    "changelog": {
+      "en": "1. Launcher UI Update\n2. Optimized certain features.",
+      "zh-Hans": "1. 启动器 UI 更新\n2. 优化了部分功能体验",
+      "ja": "1. ランチャーUIの更新\n2. 一部機能の体験を改善",
+      "ko": "1. 런처 UI 업데이트\n2. 일부 기능이 최적화되었습니다.",
+      "zh-Hant": "1. 啟動器 UI 更新\n2. 優化了部分功能體驗",
+      "fr": "1. Mise à jour de l'interface du launcher\n2. Optimisation de certaines fonctionnalités.",
+      "pt-BR": "1. Atualização da interface do Launcher\n2. Certas funções foram otimizadas.",
+      "es": "1. Optimización de la IU.\n2. Optimización de varias funcionalidades.",
+      "de": "1. Aktualisierung der Launcher-Oberfläche\n2. Einige Funktionen wurden optimiert",
+      "th": "1. อัปเดต UI ของลันเชอร์\n2. ปรับปรุงประสบการณ์การใช้งานบางส่วนให้ดียิ่งขึ้น"
+    }
+  },
+  "experiment": {
+    "updater": {
+      "enableCDNSelect": true
+    },
+    "componentList": [
+      {
+        "Id": "KRWebViewRuntime",
+        "fileCheckListMd5": "852c066819f820fd02bc3634a831d9fa",
+        "path": "launcher/environment/KRWebViewRuntime.zip",
+        "size": 249517572,
+        "version": "133.0.3065.59",
+        "md5": "28114c06a191aa4fd061c767183cea58"
+      }
+    ]
+  },
+  "crashInitSwitch": 1,
+  "resourcesGray": {
+    "graySwitch": 0
+  }
+}

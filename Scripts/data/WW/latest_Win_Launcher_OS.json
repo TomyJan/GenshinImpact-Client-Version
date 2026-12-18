@@ -27,23 +27,23 @@
       }
     ],
     "resource": {
-      "fileCheckListMd5": "acde2b3a1f548f04383a8c0a5c29363e",
-      "path": "launcher/app/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/parent/3.1.0.1/18cf6b807e98494697b4808dfea8030f/launcher.zip",
-      "size": 465259014,
-      "version": "3.1.0.1",
-      "md5": "2af24546fb82585b14dfad8913e09507"
+      "fileCheckListMd5": "3d760eb67497375851b94ca7db39bf25",
+      "path": "launcher/app/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/parent/3.2.0.2/2a4bea496a2f48a1afcbf1db6552fafd/launcher.zip",
+      "size": 463577848,
+      "version": "3.2.0.2",
+      "md5": "64ca78dd7e82a6b927b4fd5960b7c8cf"
     },
     "changelog": {
-      "en": "Part of the functions optimized",
-      "zh-Hans": "优化了部分功能",
-      "ja": "ゲーム動作改善",
-      "ko": "일부 기능을 최적화함",
-      "zh-Hant": "優化了部分功能",
-      "fr": "Partie des fonctions optimisées",
-      "pt-BR": "Parte das funções otimizadas",
-      "es": "Optimizadas algunas funciones",
-      "de": "Funktionen teilweise optimiert",
-      "th": "ปรับปรุงประสบการณ์การใช้งานบางส่วนให้ดียิ่งขึ้น"
+      "en": "1. Launcher UI Update\n2. Optimized certain features.",
+      "zh-Hans": "1. 启动器 UI 更新\n2. 优化了部分功能体验",
+      "ja": "1. ランチャーUIの更新\n2. 一部機能の体験を改善",
+      "ko": "1. 런처 UI 업데이트\n2. 일부 기능이 최적화되었습니다.",
+      "zh-Hant": "1. 啟動器 UI 更新\n2. 優化了部分功能體驗",
+      "fr": "1. Mise à jour de l'interface du launcher\n2. Optimisation de certaines fonctionnalités.",
+      "pt-BR": "1. Atualização da interface do Launcher\n2. Certas funções foram otimizadas.",
+      "es": "1. Optimización de la IU.\n2. Optimización de varias funcionalidades.",
+      "de": "1. Aktualisierung der Launcher-Oberfläche\n2. Einige Funktionen wurden optimiert",
+      "th": "1. อัปเดต UI ของลันเชอร์\n2. ปรับปรุงประสบการณ์การใช้งานบางส่วนให้ดียิ่งขึ้น"
     }
   },
   "experiment": {

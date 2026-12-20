@@ -3,15 +3,16 @@ import push from './push/push.js'
 import path from 'path'
 import { fetchWithRetry } from './utils/fetchWithRetry.js'
 import { getWWResourceLevels } from './utils/wwResources.js'
+import { unwrapWutheringWavesGrayResponse } from './utils/wwGrayApi.js'
 
 const ApiInfo = {
   WW: {
     CN: 'https://prod-cn-alicdn-gamestarter.kurogame.com/launcher/game/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/G152/official/index.json',
     CN_NEW:
-      'https://starter-server-api.kurogame.com/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G152&appId=10003_Y8xXrXk65DqFHEDgApn3cpK5lfczpFx5&identify=game',
+      'https://pc-launcher-gray-api-v3.kurogames.com/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G152&appId=10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ&identify=game&serverCode=cn',
     OS: 'https://prod-alicdn-gamestarter.kurogame.com/launcher/game/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/G153/official/index.json',
     OS_NEW:
-      'https://starter-server-api.kurogame.net/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G153&appId=50004_obOHXFrFanqsaIEOmuKroCcbZkQRBC7c&identify=game',
+      'https://pc-launcher-gray-api-v3.kurogames.net/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G153&appId=50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e&identify=game&serverCode=global',
     name: '鸣潮',
   },
 }
@@ -243,13 +244,6 @@ async function getWinGameVersion() {
 
   try {
     jsonData = await rsp.json()
-    if (isNewApi) {
-      jsonData = jsonData.data
-      if (!jsonData) {
-        console.error('返回数据不包含data属性, 灰度未在进行')
-        process.exit(0)
-      }
-    }
   } catch (error) {
     console.error(
       '返回数据不是json格式:',
@@ -258,6 +252,18 @@ async function getWinGameVersion() {
       await rsp.text(),
     )
     process.exit(3)
+  }
+  if (isNewApi) {
+    try {
+      jsonData = unwrapWutheringWavesGrayResponse(jsonData)
+    } catch (error) {
+      console.error('鸣潮游戏灰度 API 响应无效:', error.message)
+      process.exit(3)
+    }
+    if (!jsonData) {
+      console.log('当前设备未命中鸣潮游戏灰度，无需推送')
+      return
+    }
   }
 
   jsonData = normalizeGameData(jsonData)

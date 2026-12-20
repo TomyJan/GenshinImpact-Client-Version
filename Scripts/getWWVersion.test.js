@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import * as wwResources from './utils/wwResources.js'
+import { unwrapWutheringWavesGrayResponse } from './utils/wwGrayApi.js'
 
 const appUrl =
   'https://prod-cn-alicdn-gamestarter.kurogame.com/launcher/app/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/index.json'
@@ -82,6 +83,7 @@ async function runScript(name, args, remote, initialFiles = {}) {
       'fetchWithRetry',
       'process',
       'console',
+      'unwrapWutheringWavesGrayResponse',
       ...Object.keys(wwResources),
       source,
     )(
@@ -104,6 +106,7 @@ async function runScript(name, args, remote, initialFiles = {}) {
         },
       },
       { log() {}, error() {} },
+      unwrapWutheringWavesGrayResponse,
       ...Object.values(wwResources),
     )
   } catch (error) {

@@ -1,6 +1,7 @@
 import fs from 'fs'
 import push from './push/push.js'
 import { fetchWithRetry } from './utils/fetchWithRetry.js'
+import { unwrapWutheringWavesGrayResponse } from './utils/wwGrayApi.js'
 
 const ApiInfo = {
   WW: {
@@ -8,12 +9,12 @@ const ApiInfo = {
     CN_EXE:
       'https://download.kurogames.com/mc_WnGtDn85y8lJB4mTmYHYuNjIl9n6YGVm/official/cn/zh-Hans/pc_app.json',
     CN_NEW:
-      'https://starter-server-api.kurogame.com/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G152&appId=10003_Y8xXrXk65DqFHEDgApn3cpK5lfczpFx5&identify=installer',
+      'https://pc-launcher-gray-api-v3.kurogames.com/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G152&appId=10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ&identify=installer',
     OS: 'https://prod-alicdn-gamestarter.kurogame.com/launcher/app/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/index.json',
     OS_EXE:
       'https://download.kurogames.net/mc_WnGtDn85y8lJB4mTmYHYuNjIl9n6YGVm/official/global/en/pc_app.json',
     OS_NEW:
-      'https://starter-server-api.kurogame.net/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G153&appId=50004_obOHXFrFanqsaIEOmuKroCcbZkQRBC7c&identify=installer',
+      'https://pc-launcher-gray-api-v3.kurogames.net/launcher/gray?deviceId=CFF248F5-5191-4EC8-882C-3995573E87A3&gameId=G153&appId=50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e&identify=installer',
     name: '鸣潮',
   },
 }
@@ -61,13 +62,6 @@ async function getWinLauncherVersion() {
 
   try {
     jsonData = await rsp.json()
-    if (isNewApi) {
-      jsonData = jsonData.data
-      if (!jsonData) {
-        console.error('返回数据不包含data属性, 灰度未在进行')
-        process.exit(0)
-      }
-    }
   } catch (error) {
     console.error(
       '返回数据不是json格式:',
@@ -76,6 +70,18 @@ async function getWinLauncherVersion() {
       await rsp.text(),
     )
     process.exit(2)
+  }
+  if (isNewApi) {
+    try {
+      jsonData = unwrapWutheringWavesGrayResponse(jsonData)
+    } catch (error) {
+      console.error('鸣潮启动器灰度 API 响应无效:', error.message)
+      process.exit(3)
+    }
+    if (!jsonData) {
+      console.log('当前设备未命中鸣潮启动器灰度，无需推送')
+      return
+    }
   }
 
   if (!jsonData.hasOwnProperty('default')) {

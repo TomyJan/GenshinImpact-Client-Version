@@ -1,6 +1,7 @@
 import fs from 'fs'
 import push from './push/push.js'
 import { fetchWithRetry } from './utils/fetchWithRetry.js'
+import { getWutheringWavesAndroidDownloadUrl } from './utils/wwAndroidDownloadUrl.js'
 
 const ApiInfo = {
   GI: {
@@ -70,14 +71,12 @@ async function getAndroidGameVersion() {
       jsonData.link = await rsp.url
     } else {
       let kuroRsp = await rsp.json()
-      if (
-        kuroRsp?.code !== 200 ||
-        !kuroRsp?.data?.gameEnterInfo?.game3CenterInfo?.downLoadUrl[0]
-      ) {
-        console.error('响应错误:', JSON.stringify(kuroRsp))
-        process.exit(1)
+      if (kuroRsp?.code !== 200) {
+        throw new Error(
+          `Kuro Android API returned code ${kuroRsp?.code ?? 'missing'}`,
+        )
       }
-      jsonData.link = kuroRsp.data.gameEnterInfo.game3CenterInfo.downLoadUrl[0]
+      jsonData.link = getWutheringWavesAndroidDownloadUrl(kuroRsp)
     }
 
     // 读取本地保存的数据

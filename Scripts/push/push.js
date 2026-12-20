@@ -1,13 +1,31 @@
 import fs from 'fs'
 import path from 'path'
-import { fetchWithRetry } from '../utils/fetchWithRetry.js'
+import { sendTelegramMessage } from '../utils/telegramClient.js'
 import { resourceLevelNames } from '../utils/wwResources.js'
 
-const TGBotToken =
-  process.env.TGBotToken || '5680978316:AAFjPWjc5RBcCcS6jwkuhitt1vNJKORk1eo'
+const TGBotToken = process.env.TGBotToken
 const TGMsgID_GI = process.env.TGMsgID_GI || process.env.TGMsgID
 const TGMsgID_SR = process.env.TGMsgID_SR || process.env.TGMsgID
-const TGMsgID_WW = process.env.TGMsgID_WW || process.env.TGMsgID || '915891411'
+const TGMsgID_WW = process.env.TGMsgID_WW || process.env.TGMsgID
+
+async function sendTelegramFromPushUrl(pushUrl) {
+  const request = new URL(pushUrl)
+  const chatId = request.searchParams.get('chat_id')
+  if (!chatId || chatId === 'undefined' || chatId === 'null')
+    throw new Error('Telegram target is not configured')
+  const delivery = await sendTelegramMessage({
+    token: TGBotToken,
+    chatId,
+    text: request.searchParams.get('text'),
+    parseMode: request.searchParams.get('parse_mode') || 'MarkdownV2',
+  })
+  console.log(
+    delivery.ok
+      ? 'Telegram delivery acknowledged.'
+      : 'Telegram notification was saved to the retry queue.',
+  )
+  return delivery
+}
 
 class Push {
   constructor() {
@@ -427,22 +445,8 @@ class Push {
         `\n\\*文件数和大小仅计算本体\n_via [@WutheringWavesVersion](https://t.me/WutheringWavesVersion)_`,
       )
 
-      console.log('推送地址:', pushUrl)
-      let rsp = await fetchWithRetry(pushUrl, { retries: 0 })
-      if (!rsp.ok) {
-        console.log(
-          '推送请求失败:',
-          rsp.status,
-          rsp.statusText,
-          await rsp.text(),
-        )
-        process.exit(7)
-      }
-
-      // console.log(JSON.stringify(await rsp.json()))
-      let pushJsonData = await rsp.json()
-      console.log('推送结果:', pushJsonData)
-      process.exit(0)
+      await sendTelegramFromPushUrl(pushUrl)
+      return
     }
 
     // 米哈游游戏的解析
@@ -566,17 +570,7 @@ class Push {
             `\n_via [@StarRailVersion](https://t.me/StarRailVersion)_`,
           )
 
-    console.log('推送地址:', pushUrl)
-
-    let rsp = await fetchWithRetry(pushUrl, { retries: 0 })
-    if (!rsp.ok) {
-      console.log('推送请求失败:', rsp.status, rsp.statusText, await rsp.text())
-      process.exit(11)
-    }
-
-    // console.log(JSON.stringify(await rsp.json()))
-    let pushJsonData = await rsp.json()
-    console.log('推送结果:', pushJsonData)
+    await sendTelegramFromPushUrl(pushUrl)
 
     /**
      * 获取 html 编码好, 按照 tg 要求转义好, 组合好的 markdown 格式的链接组文本
@@ -854,22 +848,8 @@ class Push {
         `\n_via [@WutheringWavesVersion](https://t.me/WutheringWavesVersion)_`,
       )
 
-      console.log('推送地址:', pushUrl)
-      let rsp = await fetchWithRetry(pushUrl, { retries: 0 })
-      if (!rsp.ok) {
-        console.log(
-          '推送请求失败:',
-          rsp.status,
-          rsp.statusText,
-          await rsp.text(),
-        )
-        process.exit(15)
-      }
-
-      // console.log(JSON.stringify(await rsp.json()))
-      let pushJsonData = await rsp.json()
-      console.log('推送结果:', pushJsonData)
-      process.exit(0)
+      await sendTelegramFromPushUrl(pushUrl)
+      return
     }
 
     // 米哈游游戏的解析
@@ -888,21 +868,7 @@ class Push {
             `\n\n_via [@StarRailVersion](https://t.me/StarRailVersion)_`,
           )
 
-    console.log('推送地址:', pushUrl)
-    let rsp = await fetchWithRetry(pushUrl, { retries: 0 })
-    if (!rsp.ok) {
-      console.error(
-        '推送请求失败:',
-        rsp.status,
-        rsp.statusText,
-        await rsp.text(),
-      )
-      process.exit(16)
-    }
-
-    // console.log(JSON.stringify(await rsp.json()))
-    let pushJsonData = await rsp.json()
-    console.log('推送结果:', pushJsonData)
+    await sendTelegramFromPushUrl(pushUrl)
   }
 
   async pushAndroidGame(gameName, server, link) {
@@ -946,21 +912,7 @@ class Push {
         process.exit(17)
     }
 
-    console.log('推送地址:', pushUrl)
-    let rsp = await fetchWithRetry(pushUrl, { retries: 0 })
-    if (!rsp.ok) {
-      console.error(
-        '推送请求失败:',
-        rsp.status,
-        rsp.statusText,
-        await rsp.text(),
-      )
-      process.exit(17)
-    }
-
-    // console.log(JSON.stringify(await rsp.json()))
-    let pushJsonData = await rsp.json()
-    console.log('推送结果:', pushJsonData)
+    await sendTelegramFromPushUrl(pushUrl)
   }
 }
 

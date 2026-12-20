@@ -164,7 +164,7 @@ async function getWinLauncherVersion() {
     console.log('数据已写出到:', outputFilePath)
 
     // 后续推送操作
-    push.pushWinLauncher(
+    await push.pushWinLauncher(
       ApiInfo[game].name,
       server,
       {

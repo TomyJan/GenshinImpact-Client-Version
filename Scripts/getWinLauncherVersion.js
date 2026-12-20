@@ -45,8 +45,7 @@ async function getWinLauncherVersion() {
     let jsonData = {}
     const rsp = await fetchWithRetry(targetUrl)
     if (!rsp.ok) {
-      console.log('请求失败:', rsp.status, rsp.statusText)
-      return false
+      throw new Error(`请求失败: ${rsp.status} ${rsp.statusText}`)
     }
 
     // console.log(JSON.stringify(await rsp.json()))
@@ -98,6 +97,8 @@ async function getWinLauncherVersion() {
       // 更新本地数据
       localData.link = remoteLink
 
+      await push.pushWinLauncher(ApiInfo[game].name, server, remoteLink)
+
       // 写回本地保存的数据文件
       await fs.writeFileSync(
         latestVerPath,
@@ -106,14 +107,12 @@ async function getWinLauncherVersion() {
       )
 
       console.log('数据已更新并保存成功。')
-
-      // TODO 后续推送操作
-      push.pushWinLauncher(ApiInfo[game].name, server, remoteLink)
     } else {
       console.log('数据无变化，无需更新。')
     }
   } catch (error) {
     console.error('发生错误:', error.message)
+    process.exitCode = 1
   }
 }
 

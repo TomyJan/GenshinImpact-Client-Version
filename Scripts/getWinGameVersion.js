@@ -95,10 +95,12 @@ async function getWinGameVersion() {
     }
 
     // 检查是否获取到了游戏数据
+    const gamePackages = jsonData?.data?.game_packages
     if (
       jsonData?.retcode !== 0 ||
-      jsonData.data.game_packages.length !== 1 ||
-      jsonData.data.game_packages[0].game.biz !== gameBiz
+      !Array.isArray(gamePackages) ||
+      gamePackages.length !== 1 ||
+      gamePackages[0]?.game?.biz !== gameBiz
     ) {
       console.error('获取到的游戏数据不合法:', JSON.stringify(jsonData))
       process.exit(3)
@@ -121,7 +123,7 @@ async function getWinGameVersion() {
       preDownloadVersion,
     )
     if (!latestVersion) {
-      logger.error('最新 REL 版本数据获取失败, 程序退出...')
+      console.error('最新 REL 版本数据获取失败, 程序退出...')
       process.exit(4)
     }
 
@@ -147,17 +149,16 @@ async function getWinGameVersion() {
       )
       console.log('数据已写出到:', outputFilePath)
 
+      const localDataContentBeforeUpdate = JSON.stringify(localData)
       // 更新本地数据
       localData.latestVersion = latestVersion
       localData.preDownloadVersion = preDownloadVersion
 
-      // 写回本地保存的数据文件
       await fs.writeFileSync(
         latestVerPath,
         JSON.stringify(localData, null, 2) + '\n',
         'utf-8',
       )
-
       console.log('数据已更新并保存成功。')
 
       // 如果只有单个服务器更新, 先写一下临时文件, 等两个都更新了再推送
@@ -171,12 +172,23 @@ async function getWinGameVersion() {
           console.log(
             `从临时文件获取当前已缓存${game} 版本信息: 两个服务器都已更新, 正在推送...`,
           )
-          // 删除缓存的文件
-          await fs.unlinkSync(tmpFileName)
-
           // 推送
-          await push.pushWinGame(ApiInfo[game].name, server, jsonData)
-          process.exit(0)
+          try {
+            await push.pushWinGame(ApiInfo[game].name, server, jsonData)
+          } catch (error) {
+            // 保留双服合并需要的最新缓存；投递失败时回退，供下次检查重试。
+            const previousData = JSON.parse(localDataContentBeforeUpdate)
+            await fs.writeFileSync(
+              latestVerPath,
+              JSON.stringify(previousData, null, 2) + '\n',
+              'utf-8',
+            )
+            throw error
+          }
+          // 仅在通知成功或已进入持久化重试队列后清除等待标记。
+          await fs.unlinkSync(tmpFileName)
+          console.log('两服更新通知已送达或进入重试队列。')
+          return
         } else {
           // 这咋回事给我搞懵了, 别推, 等下次再检查吧
           console.error(

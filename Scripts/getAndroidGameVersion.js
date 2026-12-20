@@ -61,8 +61,7 @@ async function getAndroidGameVersion() {
       rsp = await fetchWithRetry(targetUrl)
     }
     if (!rsp.ok) {
-      console.log('请求失败:', rsp.status, rsp.statusText)
-      return false
+      throw new Error(`请求失败: ${rsp.status} ${rsp.statusText}`)
     }
 
     // console.log(JSON.stringify(await rsp.json()))
@@ -102,7 +101,7 @@ async function getAndroidGameVersion() {
       remoteLink === 'null' ||
       remoteLink === 'undefined'
     ) {
-      logger.error('最新版本数据获取失败, 程序退出...')
+      console.error('最新版本数据获取失败, 程序退出...')
       process.exit(1)
     }
 
@@ -126,21 +125,20 @@ async function getAndroidGameVersion() {
       localData.link = remoteLink
 
       // 写回本地保存的数据文件
+      await push.pushAndroidGame(ApiInfo[game].name, server, remoteLink)
       await fs.writeFileSync(
         latestVerPath,
         JSON.stringify(localData, null, 2) + '\n',
         'utf-8',
       )
 
-      console.log('数据已更新并保存成功。')
-
-      // TODO 后续推送操作
-      push.pushAndroidGame(ApiInfo[game].name, server, remoteLink)
+      console.log('通知已送达或进入重试队列，脚本版本数据已更新并保存成功。')
     } else {
       console.log('数据无变化，无需更新。')
     }
   } catch (error) {
     console.error('发生错误:', error.message)
+    process.exitCode = 1
   }
 }
 

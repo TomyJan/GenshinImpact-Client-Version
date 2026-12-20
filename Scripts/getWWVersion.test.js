@@ -587,7 +587,7 @@ async function renderGameMessage(result) {
   const push = new Function(
     'fs',
     'path',
-    'fetchWithRetry',
+    'sendTelegramMessage',
     'process',
     'console',
     ...Object.keys(wwResources),
@@ -605,9 +605,9 @@ async function renderGameMessage(result) {
       statSync: () => ({ mtime: 0 }),
     },
     path,
-    async (url) => {
-      message = new URL(url).searchParams.get('text')
-      return { ok: true, json: async () => ({ ok: true }) }
+    async ({ text }) => {
+      message = text
+      return { ok: true, result: { message_id: 1 } }
     },
     {
       env: { TGBotToken: 'test', TGMsgID: 'test' },
@@ -619,7 +619,7 @@ async function renderGameMessage(result) {
     { log() {}, error() {} },
     ...Object.values(wwResources),
   )
-  await assert.rejects(push.pushWinGame(...result.pushes[0]), (e) => e === exit)
+  await push.pushWinGame(...result.pushes[0])
   return message
 }
 

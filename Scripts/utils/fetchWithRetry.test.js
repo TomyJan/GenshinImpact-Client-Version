@@ -104,3 +104,87 @@ test('does not retry non-transient HTTP errors', async () => {
   assert.equal(response.status, 404)
   assert.equal(attempts, 1)
 })
+
+test('preserves the last error response body when no proxy is configured', async () => {
+  const url = await startServer((_request, response) => {
+    response.statusCode = 503
+    response.end('upstream unavailable')
+  })
+  const response = await fetchWithRetry(url, { retries: 0 })
+  assert.equal(response.status, 503)
+  assert.equal(await response.text(), 'upstream unavailable')
+})
+
+test('uses the proxy after exhausting transient HTTP responses', async () => {
+  let directAttempts = 0
+  const dispatcher = {}
+  const response = await fetchWithRetry('https://service.example', {
+    retries: 1,
+    retryDelay: 1,
+    proxyUrl: 'http://127.0.0.1:7890',
+    fetchImpl: async () => {
+      directAttempts += 1
+      return new Response('unavailable', { status: 503 })
+    },
+    proxyFetchImpl: async (_url, options) => {
+      assert.equal(options.dispatcher, dispatcher)
+      return new Response('recovered')
+    },
+    proxyAgentFactory: () => dispatcher,
+  })
+  assert.equal(directAttempts, 2)
+  assert.equal(await response.text(), 'recovered')
+})
+
+test('retries a failed direct request through the configured proxy', async () => {
+  let directAttempts = 0
+  let proxyAttempts = 0
+  const dispatcher = { tag: 'proxy-dispatcher' }
+
+  const response = await fetchWithRetry('https://telegram.example/send', {
+    retries: 0,
+    proxyUrl: 'http://127.0.0.1:7890',
+    fetchImpl: async () => {
+      directAttempts += 1
+      throw new TypeError('direct connection failed')
+    },
+    proxyFetchImpl: async (_resource, options) => {
+      proxyAttempts += 1
+      assert.equal(options.dispatcher, dispatcher)
+      return new Response('ok')
+    },
+    proxyAgentFactory: async (url) => {
+      assert.equal(url, 'http://127.0.0.1:7890')
+      return dispatcher
+    },
+  })
+
+  assert.equal(await response.text(), 'ok')
+  assert.equal(directAttempts, 1)
+  assert.equal(proxyAttempts, 1)
+})
+
+test('can force a request through the configured proxy without a direct attempt', async () => {
+  let directAttempts = 0
+  let proxyAttempts = 0
+  const dispatcher = { tag: 'proxy-dispatcher' }
+
+  const response = await fetchWithRetry('https://telegram.example/send', {
+    proxyUrl: 'http://127.0.0.1:7890',
+    proxyOnly: true,
+    fetchImpl: async () => {
+      directAttempts += 1
+      throw new Error('direct connection should not be used')
+    },
+    proxyFetchImpl: async (_resource, options) => {
+      proxyAttempts += 1
+      assert.equal(options.dispatcher, dispatcher)
+      return new Response('ok')
+    },
+    proxyAgentFactory: async () => dispatcher,
+  })
+
+  assert.equal(await response.text(), 'ok')
+  assert.equal(directAttempts, 0)
+  assert.equal(proxyAttempts, 1)
+})

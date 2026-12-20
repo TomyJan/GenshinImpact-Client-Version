@@ -921,7 +921,10 @@ test(
         res.on('close', () => clearInterval(timer))
       },
     )
-    const runtime = loadDownloaderRuntime(fs, { targetDir: directory })
+    const runtime = loadDownloaderRuntime(fs, {
+      targetDir: directory,
+      argv: ['--concurrency', '4'],
+    })
     runtime.process.stdout.isTTY = false
     runtime.setResources(async () =>
       Array.from({ length: 5 }, (_, index) => ({

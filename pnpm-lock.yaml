@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       undici:
-        specifier: ^6.29.1
-        version: 6.29.1
+        specifier: ^8.14.1
+        version: 8.14.1
     devDependencies:
       conventional-changelog:
         specifier: ^8.1.3
@@ -99,9 +99,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  undici@6.29.1:
-    resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
-    engines: {node: '>=18.17'}
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
+    engines: {node: '>=22.19.0'}
 
   walk-up-path@4.0.0:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
@@ -174,6 +174,6 @@ snapshots:
 
   semver@7.8.5: {}
 
-  undici@6.29.1: {}
+  undici@8.14.1: {}
 
   walk-up-path@4.0.0: {}

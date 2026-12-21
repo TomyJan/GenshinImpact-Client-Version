@@ -24,6 +24,6 @@
     "prettier": "^3.10.3"
   },
   "dependencies": {
-    "undici": "^6.29.1"
+    "undici": "^8.14.1"
   }
 }

@@ -629,7 +629,7 @@ test('the total download thread budget is clamped to 4 through 16', () => {
   }
 })
 
-test('main uses the configured file concurrency instead of a four-file cap', async () => {
+test('main keeps file concurrency at four while -c controls connections', async () => {
   const runtime = loadDownloaderRuntime(fs, { argv: ['-c', '8'] })
   runtime.setResources(async () =>
     Array.from({ length: 8 }, (_, i) => ({ dest: `${i}.pak`, size: 1 })),
@@ -648,7 +648,7 @@ test('main uses the configured file concurrency instead of a four-file cap', asy
       }),
   )
   await runtime.main()
-  assert.equal(peak, 8)
+  assert.equal(peak, 4)
 })
 
 async function createDownloadServer(t, content, handler) {
@@ -757,6 +757,11 @@ test('thread allocation follows remaining sizes and redistributes spare capacity
     ),
     [0, 4],
   )
+  const fourFiles = transfer.allocateThreads(
+    Array.from({ length: 4 }, () => ({ remaining: 100, capacity: 16 })),
+    16,
+  )
+  assert.deepEqual(fourFiles, [4, 4, 4, 4])
 })
 
 test('the file handler resumes after a dropped connection and verifies the final MD5', async (t) => {

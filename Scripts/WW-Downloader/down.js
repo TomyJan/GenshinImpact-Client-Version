@@ -22,9 +22,9 @@ const resourceLevel = 'UHD'
 const targetDir = path.join(__dirname, 'ww')
 
 // ==================== 配置 ====================
-// -c/--concurrency 或 DOWNLOAD_CONCURRENCY 设置所有文件合计的下载线程上限。
-// 默认 16，限制为 4–16；文件处理并发使用同一上限，校验不占下载连接。
-// 少量尾片或服务器不支持 Range 时，实际连接数可能低于 4。
+// -c/--concurrency 或 DOWNLOAD_CONCURRENCY 设置所有文件合计的下载连接上限。
+// 默认 16，限制为 4–16；最多 4 个文件并行，每个至少一条连接，余量按文件大小分配。
+// 少量尾片或服务器不支持 Range 时，实际连接数可能低于上限。
 function parseConcurrencyArg() {
   const argv = process.argv.slice(2)
   let c = undefined
@@ -51,6 +51,7 @@ function parseConcurrencyArg() {
 
 const concurrency = parseConcurrencyArg()
 const downloadScheduler = new DownloadScheduler(concurrency)
+const fileConcurrency = 4
 const downloadController = new AbortController()
 
 // ==================== 进度管理器 ====================
@@ -67,7 +68,7 @@ class ProgressManager {
     this.failed = 0
     this.failedFiles = [] // 收集失败文件
     this.completedFiles = new Map() // 去重记录校验通过的大小与已存在文件。
-    this.slots = new Array(concurrency).fill(null) // 每个并发线程的状态
+    this.slots = new Array(concurrency).fill(null) // 每个并发文件槽位的状态
     this.startTime = Date.now()
     this.speedSamples = [{ time: this.startTime, bytes: 0 }]
     this.lastRender = 0
@@ -304,7 +305,7 @@ class ProgressManager {
     lines.push(pad + '║' + this.padEndDisplay(headerContent, width) + '║')
     lines.push(pad + '╠' + '═'.repeat(width) + '╣')
 
-    // 各个并发线程
+    // 各个并发文件槽位
     for (let i = 0; i < this.concurrency; i++) {
       const slot = this.slots[i]
       const threadLabel = this.padEndDisplay(
@@ -375,7 +376,7 @@ class ProgressManager {
   init() {
     if (!this.isTTY) {
       console.log(
-        `[${this.now()}] 开始下载 ${this.total} 个文件，并发数: ${
+        `[${this.now()}] 开始下载 ${this.total} 个文件，文件并发数: ${
           this.concurrency
         }`,
       )
@@ -850,14 +851,13 @@ async function main() {
     console.log(`下载版本: ${versionType === 'pre' ? '预下载' : '正式版'}`)
     console.log(`资源等级: ${resourceLevelNames[resourceLevel]}`)
     console.log(
-      `共 ${total} 个文件，下载线程上限: ${concurrency}，同时处理最多 ${concurrency} 个文件`,
+      `共 ${total} 个文件，连接上限: ${concurrency}，同时下载最多 ${fileConcurrency} 个文件`,
     )
     console.log(`目标目录: ${targetDir}`)
     console.log('')
 
     // 初始化进度管理器
     const totalBytes = data.reduce((sum, file) => sum + file.size, 0)
-    const fileConcurrency = concurrency
     progressManager = new ProgressManager(total, fileConcurrency, totalBytes)
     progressManager.init()
 

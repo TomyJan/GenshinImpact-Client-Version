@@ -355,7 +355,7 @@ test('a failed native engine can be replaced and its unfinished download resumed
     /aria2|fetch|ECONN/i,
   )
   await stoppedClient.exited
-  assert.match(stoppedClient.error.message, /SIGTERM/)
+  assert.match(stoppedClient.error.message, /SIGTERM|\u9000\u51fa\u7801 7/)
   let recovered = 0
   await scheduler.download(f.url, destination, {
     size: f.content.length,

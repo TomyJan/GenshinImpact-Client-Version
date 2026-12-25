@@ -15,6 +15,8 @@ on:
 
 jobs:
   get-Game-Version: # 任务名
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -166,4 +168,4 @@ jobs:
       - name: Commit code changes
         run: "git add . && git commit -m 'docs: update game version [skip ci]' || true"
       - name: Push code changes
-        run: git push --set-upstream --force origin ${{ steps.extract_branch.outputs.branch }}
+        run: git push --set-upstream origin ${{ steps.extract_branch.outputs.branch }}

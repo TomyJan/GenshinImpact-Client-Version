@@ -3,6 +3,14 @@
   "version": "0.0.1",
   "author": "TomyJan",
   "description": "GenshinImpact client Versions",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TomyJans/GenshinImpact-Client-Version.git"
+  },
+  "homepage": "https://github.com/TomyJans/GenshinImpact-Client-Version#readme",
+  "bugs": {
+    "url": "https://github.com/TomyJans/GenshinImpact-Client-Version/issues"
+  },
   "type": "module",
   "packageManager": "pnpm@11.5.0",
   "engines": {

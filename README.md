@@ -81,6 +81,8 @@ node ./Scripts/getAndroidGameVersion.js ww
 
 本仓库仅整理公开接口返回的版本信息，主要用于版本追踪和更新提醒。
 
+项目仓库：[TomyJans/GenshinImpact-Client-Version](https://github.com/TomyJans/GenshinImpact-Client-Version)
+
 部分资源存档可以从 [TomyJan 镜像站](https://mirror.tomys.top/189Cloud/%E8%BD%AF%E4%BB%B6/Games) 获取。
 
 UI 资源解包可以从 [TomyJan/WutheringWaves-UIResources](https://github.com/TomyJan/WutheringWaves-UIResources) 获取。
